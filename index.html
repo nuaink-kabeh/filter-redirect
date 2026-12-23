@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting...</title>
+    <title>Loading...</title>
     <style>
+        /* CSS Minimalis untuk Loading Bar & Status */
         body {
             margin: 0;
             padding: 0;
+            background-color: #f9f9f9;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #ffffff;
-            color: #333;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -18,170 +18,260 @@
             overflow: hidden;
         }
 
-        .container {
-            text-align: center;
+        .loader-container {
+            width: 80%;
             max-width: 400px;
+            text-align: center;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background-color: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #007bff; /* Warna biru standar, bisa diubah */
+            transition: width 0.1s linear;
+        }
+
+        #status-text {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Konten Dummy untuk Mode Direct Access */
+        #desktop-content {
+            display: none;
+            text-align: center;
             padding: 20px;
         }
-
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #007bff;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px auto;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .status {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 4px;
-            background-color: #f0f0f0;
-            border-radius: 2px;
-            overflow: hidden;
-            margin-top: 10px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background-color: #007bff;
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-
-        /* Sembunyikan konten jika di-iframkan oleh bot */
-        .iframed-mode {
-            display: none !important;
-        }
         
-        /* Tampilan khusus untuk mode iframe (hanya loading) */
-        .iframe-view {
-            display: block;
-        }
-        
-        .desktop-view {
-            display: none;
-        }
+        h1 { font-size: 18px; color: #333; }
+        p { font-size: 14px; color: #555; }
+
+        /* Sembunyikan elemen saat mode iframe aktif */
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <!-- Konten Desktop/Human -->
-    <div id="desktop-content" class="container desktop-view">
-        <h2>Selamat Datang</h2>
-        <p>Menghubungkan Anda ke penawaran terbaik...</p>
-        <div class="loader"></div>
-        <a id="main-link" href="#" style="display:block; margin-top:20px; padding:10px; background:#007bff; color:white; text-decoration:none; border-radius:5px;">
-            Lanjutkan Sekarang
-        </a>
-    </div>
-
-    <!-- Konten Iframe/Bot -->
-    <div id="iframe-content" class="container iframe-view">
-        <div class="loader"></div>
-        <div class="status" id="status-text">Memuat halaman...</div>
-        <div class="progress-bar">
-            <div class="progress-fill" id="progress"></div>
+    <!-- Elemen Loader (Hanya terlihat saat di Iframe atau awal load) -->
+    <div id="loader-ui" class="loader-container">
+        <div id="status-text">Connecting...</div>
+        <div class="progress-bar-bg">
+            <div id="progress" class="progress-bar-fill"></div>
         </div>
     </div>
 
-    <script>
-        // KONFIGURASI UTAMA
-        const ADSTERRA_LINK = "https://www.profitableratecpmnetwork.com/vhuet77x?key=96a3d7e01641c4f7e34ceb435f15704d"; // GANTI DENGAN LINK ADSTERRA ANDA
-        const REFERRER_DOMAIN = "https://www.google.com"; // Domain palsu untuk spoofing
+    <!-- Konten Dummy (Ditampilkan jika user membuka link langsung/bukan di iframe) -->
+    <div id="desktop-content">
+        <h1>Please Wait</h1>
+        <p>Verifying your connection...</p>
+    </div>
+
+<script>
+    // ==========================================
+    // KONFIGURASI UTAMA
+    // ==========================================
+    
+    // GANTI DENGAN LINK ADSTERRA/AFILIASI ANDA DI SINI
+    const TARGET_LINK = "https://apiguinee.org/4/8e7d4e1fda2aef6bc0153e4f595cd4b2"; 
+
+    // Daftar User-Agent Modern (Chrome, Safari, Firefox, Mobile)
+    const USER_AGENTS = [
+        // Windows Chrome
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        // Mac Chrome
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36",
+        // iPhone Safari
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1",
+        // Android Chrome
+        "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+        // Windows Edge
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0"
+    ];
+
+    // Daftar Plugin Palsu (Untuk menambah realisme browser)
+    const FAKE_PLUGINS = [
+        { name: "Chrome PDF Viewer", filename: "internal-pdf-viewer" },
+        { name: "Native Client", filename: "native-client" },
+        { name: "Widevine Content Decryption Module", filename: "widevine" }
+    ];
+
+    // ==========================================
+    // LOGIKA UTAMA
+    // ==========================================
+
+    document.addEventListener("DOMContentLoaded", () => {
+        initBot();
+    });
+
+    function initBot() {
+        // 1. Spoofing Identitas Browser
+        spoofBrowserIdentity();
+
+        // 2. Cek apakah kita berada di dalam Iframe
+        const isInIframe = (window.self !== window.top);
+
+        if (isInIframe) {
+            startIframeMode();
+        } else {
+            startDirectMode();
+        }
+    }
+
+    // --- Fungsi Spoofing ---
+    function spoofBrowserIdentity() {
+        // A. Pilih User Agent Acak
+        const randomUA = USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
         
-        // Deteksi Jika Di Dalam Iframe (Traffic Bot/AdPalladium)
-        if (window.top !== window.self) {
+        // B. Override Navigator Properties
+        Object.defineProperty(navigator, 'userAgent', { get: () => randomUA });
+        Object.defineProperty(navigator, 'platform', { 
+            get: () => randomUA.includes('Win') ? 'Win32' : (randomUA.includes('Mac') ? 'MacIntel' : (randomUA.includes('Android') ? 'Linux armv81' : 'Linux')) 
+        });
+        Object.defineProperty(navigator, 'language', { get: () => 'en-US' }); // Bahasa Inggris biar aman
+        Object.defineProperty(navigator, 'languages', { get: () => ['en-US', 'en'] });
+        
+        // C. Spoof Plugins (Penting untuk menghindari deteksi bot sederhana)
+        Object.defineProperty(navigator, 'plugins', {
+            get: () => ({
+                length: FAKE_PLUGINS.length,
+                item: (index) => FAKE_PLUGINS[index],
+                namedItem: (name) => FAKE_PLUGINS.find(p => p.name === name) || null,
+                [Symbol.iterator]: function* () { yield* FAKE_PLUGINS; }
+            })
+        });
+
+        // D. Spoof Screen Resolution (Agar sesuai dengan UA device)
+        let width = 1920;
+        let height = 1080;
+        
+        if (randomUA.includes('iPhone')) {
+            width = 390; height = 844;
+        } else if (randomUA.includes('Android')) {
+            width = 360; height = 640; // Umumnya HP Android kecil
+        } else if (randomUA.includes('iPad')) {
+            width = 768; height = 1024;
+        }
+
+        Object.defineProperty(screen, 'width', { get: () => width });
+        Object.defineProperty(screen, 'height', { get: () => height });
+        Object.defineProperty(screen, 'availWidth', { get: () => width });
+        Object.defineProperty(screen, 'availHeight', { get: () => height });
+    }
+
+    // --- Mode Jika Di-Iframe (Pop-under / Hidden) ---
+    function startIframeMode() {
+        const statusText = document.getElementById('status-text');
+        const progressFill = document.getElementById('progress');
+        
+        // Langkah-langkah loading palsu
+        const steps = [
+            { pct: 0, text: "Connecting..." },
+            { pct: 20, text: "Verifying IP..." },
+            { pct: 50, text: "Loading Content..." },
+            { pct: 80, text: "Finalizing..." },
+            { pct: 100, text: "Redirecting..." }
+        ];
+
+        let currentStepIndex = 0;
+        let progress = 0;
+
+        // Hitung durasi total loading (antara 2 sampai 4 detik) agar tidak terlalu cepat
+        const totalDuration = Math.floor(Math.random() * (4000 - 2000 + 1)) + 2000;
+        const intervalTime = 100; // Update setiap 100ms
+        
+        const interval = setInterval(() => {
+            // Tambah progress secara non-linear (agar terlihat natural)
+            const increment = Math.random() * 5 + 1; 
+            progress += increment;
             
-            // 1. Ubah User-Agent secara dinamis (Simulasi)
-            // Catatan: Ini sulit dilakukan murni di client-side tanpa service worker, 
-            // tapi kita bisa memanipulasi navigator properties.
-            Object.defineProperty(navigator, 'userAgent', {
-                get: function() { return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"; }
-            });
+            if (progress > 100) progress = 100;
 
-            // 2. Simulasi Progress Bar & Status Text
-            const statusText = document.getElementById('status-text');
-            const progressFill = document.getElementById('progress');
-            const steps = ["Menghubungkan ke server...", "Verifikasi keamanan...", "Memuat konten...", "Siap melanjutkan..."];
+            // Update UI
+            progressFill.style.width = progress + "%";
             
-            let stepIndex = 0;
-            let progress = 0;
-
-            const interval = setInterval(() => {
-                progress += Math.random() * 15;
-                if (progress > 100) progress = 100;
-                
-                progressFill.style.width = progress + "%";
-                
-                if (progress > 25 && stepIndex === 0) {
-                    statusText.innerText = steps[1];
-                    stepIndex++;
-                } else if (progress > 50 && stepIndex === 1) {
-                    statusText.innerText = steps[2];
-                    stepIndex++;
-                } else if (progress > 80 && stepIndex === 2) {
-                    statusText.innerText = steps[3];
-                    stepIndex++;
-                }
-
-                if (progress >= 100) {
-                    clearInterval(interval);
-                    triggerClick();
-                }
-            }, 300);
-
-            // Fungsi Trigger Klik dengan Simulasi Manusia
-            function triggerClick() {
-                // Buat elemen anchor tersembunyi
-                const link = document.createElement('a');
-                link.href = ADSTERRA_LINK;
-                link.target = '_top'; // Coba buka di top frame jika memungkinkan
-                
-                // Simulasi Mouse Move Acak
-                const event = new MouseEvent('click', {
-                    view: window,
-                    bubbles: true,
-                    cancelable: true,
-                    clientX: Math.random() * window.innerWidth,
-                    clientY: Math.random() * window.innerHeight
-                });
-                
-                // Dispatch event
-                link.dispatchEvent(event);
-                
-                // Redirect setelah klik tercatat
-                setTimeout(() => {
-                    window.location.href = ADSTERRA_LINK;
-                }, 500);
+            // Cari step teks yang sesuai
+            while (currentStepIndex < steps.length && progress >= steps[currentStepIndex].pct) {
+                statusText.innerText = steps[currentStepIndex].text;
+                currentStepIndex++;
             }
 
-        } else {
-            // Mode Human (Direct Traffic)
-            document.getElementById('desktop-content').style.display = 'block';
-            document.getElementById('iframe-content').style.display = 'none';
-            
-            // Auto redirect setelah delay singkat untuk human
+            if (progress >= 100) {
+                clearInterval(interval);
+                setTimeout(triggerHumanClick, Math.random() * 300 + 100); // Delay kecil sebelum klik
+            }
+        }, intervalTime);
+    }
+
+    // --- Mode Jika Dibuka Langsung (Direct Access) ---
+    function startDirectMode() {
+        // Sembunyikan loader, tampilkan konten dummy
+        document.getElementById('loader-ui').classList.add('hidden');
+        document.getElementById('desktop-content').style.display = 'block';
+
+        // Simulasi "manusia" membaca halaman sebentar
+        const humanDelay = Math.floor(Math.random() * (3000 - 1500 + 1)) + 1500; // 1.5 - 3 detik
+
+        setTimeout(() => {
+            // Setelah jeda, lakukan redirect halus
+            triggerHumanClick();
+        }, humanDelay);
+    }
+
+    // --- Fungsi Trigger Klik Manusia (Core Logic) ---
+    function triggerHumanClick() {
+        // Buat elemen anchor sementara
+        const link = document.createElement('a');
+        link.href = TARGET_LINK;
+        link.target = '_top'; // Paksa buka di window utama, bukan iframe
+
+        // Opsi Event Mouse
+        const eventOptions = { bubbles: true, cancelable: true, view: window };
+
+        // Simulasi Rangkaian Mouse Event
+        // 1. Mousedown (tekan tombol)
+        const mousedown = new MouseEvent('mousedown', eventOptions);
+        link.dispatchEvent(mousedown);
+
+        // 2. Mouseup (lepas tombol) - Jarak waktu acak 20-50ms
+        const mouseupDelay = Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+        setTimeout(() => {
+            const mouseup = new MouseEvent('mouseup', eventOptions);
+            link.dispatchEvent(mouseup);
+
+            // 3. Click (klik penuh) - Jarak waktu acak 50-100ms dari mouseup
+            const clickDelay = Math.floor(Math.random() * (100 - 50 + 1)) + 50;
             setTimeout(() => {
-                window.location.href = ADSTERRA_LINK;
-            }, 2000);
-        }
-    </script>
-	<!-- Histats.com  START  (aync)-->
+                const click = new MouseEvent('click', eventOptions);
+                link.dispatchEvent(click);
+
+                // 4. Fallback Redirect (jika event click gagal menangkap navigasi)
+                setTimeout(() => {
+                    if (window.self !== window.top) {
+                        window.top.location.href = TARGET_LINK;
+                    } else {
+                        window.location.href = TARGET_LINK;
+                    }
+                }, 150);
+
+            }, clickDelay);
+        }, mouseupDelay);
+    }
+
+</script>
+<!-- Histats.com  START  (aync)-->
 <script type="text/javascript">var _Hasync= _Hasync|| [];
-_Hasync.push(['Histats.start', '1,5005966,4,0,0,0,00010000']);
+_Hasync.push(['Histats.start', '1,4856512,4,0,0,0,00010000']);
 _Hasync.push(['Histats.fasi', '1']);
 _Hasync.push(['Histats.track_hits', '']);
 (function() {
@@ -189,7 +279,7 @@ var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async
 hs.src = ('//s10.histats.com/js15_as.js');
 (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
 })();</script>
-<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?5005966&101" alt="counter stats" border="0"></a></noscript>
+<noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?4856512&101" alt="unique visitor counter" border="0"></a></noscript>
 <!-- Histats.com  END  -->
 </body>
 </html>
